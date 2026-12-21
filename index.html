@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-ECG clearance tracker</title>
+<meta name="claude:search" content="A registry of FDA clearances and De Novo authorizations for AI-enabled electrocardiogram (ECG) software and devices. Browse, search, sort and filter every clearance by indication, signal type, pathway, company and year, see clearances per year as a stacked bar chart, and watch a live openFDA check for new 510(k)s awaiting review. A regulatory intelligence dashboard for cardiology AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: a registry ledger. One wide column; summary strip, one chart, then a dense sortable ledger with a category stripe per row. */
+  --bg: #f2f5f7;
+  --surface: #ffffff;
+  --surface-2: #e9eef2;
+  --ink: #16212b;
+  --muted: #5e6e7c;
+  --line: #d9e0e6;
+  --accent: #0e7490;
+  --accent-soft: #d8eef3;
+  --accent-ink: #ffffff;
+  --good: #0aac23;
+  --warn: #c7771b;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --font-display: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1519; --surface: #161e25; --surface-2: #1f2a33; --ink: #e6ecf1; --muted: #94a3b1; --line: #2a3640;
+    --accent: #3cbdd0; --accent-soft: #13343c; --accent-ink: #06161a; --good: #0aac23; --warn: #e0a24a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1519; --surface: #161e25; --surface-2: #1f2a33; --ink: #e6ecf1; --muted: #94a3b1; --line: #2a3640;
+  --accent: #3cbdd0; --accent-soft: #13343c; --accent-ink: #06161a; --good: #0aac23; --warn: #e0a24a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 22px; }
+
+/* Header */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); line-height: 1.05; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 62ch; }
+.status { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 13px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.live { background: var(--good); } .dot.warn { background: var(--warn); }
+@media (prefers-reduced-motion: no-preference) { .dot.busy { animation: blink 1s infinite alternate; } }
+@keyframes blink { from { opacity: .35 } to { opacity: 1 } }
+
+/* Summary tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.tile .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-family: var(--font-mono); }
+.tile .v { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.tile .d { font-size: 13px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.tile.wide { grid-column: span 2; }
+.tile.wide .v { font-size: 18px; line-height: 1.3; }
+
+/* Panels */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+h2 { font-family: var(--font-display); font-size: 17px; font-weight: 600; margin: 0; }
+.hint { font-size: 13px; color: var(--muted); }
+.btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 5px 11px; cursor: pointer; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+
+/* Chart */
+.chart-wrap { position: relative; }
+.chart { width: 100%; height: auto; display: block; }
+.chart text { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.chart .total { fill: var(--ink); font-weight: 500; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart rect.seg { cursor: pointer; }
+.chart rect.seg:hover { opacity: .85; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); padding: 6px 9px; border-radius: 6px; font-size: 12px; font-family: var(--font-mono); white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); display: none; z-index: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.ctable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ctable th, .ctable td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.ctable th:first-child, .ctable td:first-child { text-align: left; }
+
+/* Review panel */
+.review { border-color: var(--accent); }
+.review ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.review li { display: grid; grid-template-columns: 96px 92px 1fr auto; gap: 10px; align-items: baseline; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+.review li:first-child { border-top: 0; }
+.review .flag { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); white-space: nowrap; }
+.review .flag.un { background: var(--surface-2); color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 12.5px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+/* Controls */
+.controls { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row > * { min-width: 0; }
+input[type="search"] { flex: 1 1 260px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); max-width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px 4px 7px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.chip[aria-pressed="false"] { opacity: .5; }
+.chip:hover { border-color: var(--accent); }
+.toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+.toggle input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.count { font-size: 13px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* Ledger table */
+.ledger-wrap { overflow-x: auto; }
+table.ledger { width: 100%; border-collapse: collapse; min-width: 760px; }
+.ledger th { position: sticky; top: 0; background: var(--surface); text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; z-index: 1; }
+.ledger th[aria-sort] { color: var(--ink); }
+.ledger th .arr { font-family: var(--font-mono); margin-left: 4px; }
+.ledger td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ledger tr.rec { cursor: pointer; }
+.ledger tr.rec:hover td { background: var(--surface-2); }
+.ledger tr.rec td:first-child { border-left: 4px solid var(--stripe, var(--line)); padding-left: 8px; }
+.ledger tr.year td { padding: 14px 10px 5px; font-family: var(--font-display); font-weight: 600; font-size: 15px; border-bottom: 1px solid var(--line); color: var(--ink); background: var(--bg); }
+.ledger tr.year .n { font-family: var(--font-mono); font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 8px; }
+.ledger .date { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ledger .dev { font-weight: 500; }
+.ledger .co { color: var(--muted); font-size: 13px; }
+.tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); white-space: nowrap; }
+.tag.cat { background: color-mix(in srgb, var(--stripe) 18%, transparent); }
+.tag.den { background: var(--accent-soft); font-family: var(--font-mono); font-size: 11px; }
+.ledger tr.det td { background: var(--surface-2); font-size: 13.5px; padding: 10px 14px 12px 22px; }
+.det .g { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 20px; margin-top: 6px; color: var(--muted); font-size: 13px; }
+.det .g b { color: var(--ink); font-weight: 500; }
+.ledger tr.empty td { text-align: center; color: var(--muted); padding: 30px; }
+.nolist { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+
+footer { color: var(--muted); font-size: 13px; line-height: 1.6; max-width: 80ch; }
+footer p { margin: 6px 0; }
+
+@media (max-width: 700px) {
+  .status { align-items: flex-start; }
+  .tile.wide { grid-column: span 1; }
+  .review li { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="head">
+  <div>
+    <p class="eyebrow">FDA · AI-enabled ECG software and devices</p>
+    <h1>AI-ECG clearance tracker</h1>
+    <p class="sub" id="subline">Every FDA 510(k) clearance and De Novo authorization for AI-enabled electrocardiogram analysis, 2017 to today. Sorted, searchable, and checked against openFDA on every visit.</p>
+  </div>
+  <div class="status">
+    <span class="pill" id="live-pill"><span class="dot busy" id="live-dot"></span><span id="live-text">Checking openFDA for new clearances…</span></span>
+    <span id="sync-text">Dataset edition: loading…</span>
+  </div>
+</header>
+
+<section class="tiles" id="tiles" aria-label="Summary"></section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Clearances per year, by indication</h2>
+    <div class="row" style="gap:8px">
+      <span class="hint" id="chart-hint">Follows the filters below</span>
+      <div class="seg" role="group" aria-label="Chart view">
+        <button type="button" id="view-chart" aria-pressed="true">Chart</button>
+        <button type="button" id="view-table" aria-pressed="false">Table</button>
+      </div>
+    </div>
+  </div>
+  <div class="chart-wrap" id="chart-wrap">
+    <svg class="chart" id="chart" viewBox="0 0 960 300" role="img" aria-label="Stacked bar chart of clearances per year by indication category"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div id="chart-table" hidden></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="panel review" id="review" hidden>
+  <div class="panel-head">
+    <h2 id="review-title">Awaiting review</h2>
+    <div class="row" style="gap:8px">
+      <span class="hint" id="review-hint"></span>
+      <button type="button" class="btn" id="copy-review">Copy list</button>
+    </div>
+  </div>
+  <ul id="review-list"></ul>
+  <details id="review-more"><summary></summary><ul id="review-list-more"></ul></details>
+</section>
+
+<section class="panel">
+  <div class="controls">
+    <div class="row">
+      <input type="search" id="q" placeholder="Search device, company, K number, note…" aria-label="Search">
+      <select id="f-signal" aria-label="Signal"><option value="">All signals</option></select>
+      <select id="f-pathway" aria-label="Pathway"><option value="">All pathways</option></select>
+      <select id="f-company" aria-label="Company"><option value="">All companies</option></select>
+      <select id="f-year" aria-label="Year"><option value="">All years</option></select>
+    </div>
+    <div class="chips" id="chips" aria-label="Indication categories"></div>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="t-ecg" checked> ECG-based only <span class="hint" id="ppg-note"></span></label>
+      <label class="toggle"><input type="checkbox" id="t-list"> On FDA's AI-enabled list only</label>
+      <button type="button" class="btn" id="reset">Reset filters</button>
+      <button type="button" class="btn" id="copy-csv">Copy as CSV</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</section>
+
+<section class="panel" style="padding:0 0 4px">
+  <div class="ledger-wrap">
+    <table class="ledger" id="ledger">
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Sources.</strong> Baseline rows come from FDA's <a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices">Artificial Intelligence-Enabled Medical Devices</a> list, filtered to cardiovascular-panel entries whose primary signal is the ECG (or intracardiac electrograms), enriched with applicant, pathway and decision date from the <a href="https://open.fda.gov/apis/device/510k/">openFDA 510(k) API</a>. Rows marked <span class="nolist">NOT ON FDA AI LIST</span> are clearances FDA has not yet added to that list but whose makers document an AI or machine-learned algorithm; they are flagged so you can judge them yourself.</p>
+  <p><strong>Live check.</strong> On each visit the page queries openFDA for new 510(k)s under the ECG product codes (DQK, DPS, DXH, MLO, DSI, DRT, MHX, MWJ, DSH, DRG, MXD, QDA, QDB, QYE, SAT, SBQ, SHP, QXO, QNL, QXX, SHS) decided since the dataset's last entry, and lists anything not already in the ledger. A weekly job reviews those and adds confirmed AI-ECG clearances without republishing the page.</p>
+  <p><strong>Scope notes.</strong> "ECG-based only" hides irregular-rhythm features that use photoplethysmography (PPG) alone and the CorVista orthogonal-voltage-gradient system. Heart-sound-only stethoscope AI, radiology triage software and ICU deterioration indices are excluded. Dates are FDA decision dates.</p>
+</footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS = ["Rhythm & ECG interpretation","Low EF & heart failure","Structural & valvular","Pulmonary hypertension & hemodynamics","Ischemia & ACS","QT & drug safety","Consumer wearable & irregular rhythm","EP mapping (electrograms)"];
+const CODES = ["DQK","DPS","DXH","MLO","DSI","DRT","MHX","MWJ","DSH","DRG","MXD","QDA","QDB","QYE","SAT","SBQ","SHP","QXO","QNL","QXX","SHS"];
+const catColor = c => `var(--s${CATS.indexOf(c) + 1 || 1})`;
+const fmtDate = d => { const [y,m,dd] = d.split("-"); return `${y}-${m}-${dd}`; };
+const longDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-US", {year:"numeric", month:"short", day:"numeric"});
+
+let base = [], additions = [], reviewed = new Set(), meta = {};
+let records = [];
+const state = { q: "", cats: new Set(CATS), signal: "", pathway: "", company: "", year: "", ecgOnly: true, listOnly: false, sort: "date", dir: "desc", open: new Set(), view: "chart" };
+
+/* ---------- data ---------- */
+async function loadBase() {
+  const r = await fetch("data/clearances.json");
+  const j = await r.json();
+  base = j.records; meta = j.meta;
+  merge(); fillFilters(); renderAll();
+  $("sync-text").textContent = `Dataset: ${base.length} rows · FDA list edition ${meta.fda_list_edition} · built ${meta.built}`;
+}
+function merge() {
+  const seen = new Map();
+  for (const r of [...base, ...additions]) seen.set(r.id, { ...seen.get(r.id), ...r });
+  records = [...seen.values()].filter(r => r.date && r.device);
+}
+
+async function loadDb() {
+  let db = null;
+  try { db = await Promise.race([claude.use("db"), new Promise(res => setTimeout(() => res(null), 10000))]); } catch (e) { db = null; }
+  if (!db) return;
+  try {
+    const add = await db.collection("additions").get();
+    additions = add.docs.map(d => d.data()).filter(d => d && d.id);
+    const rev = await db.collection("reviewed").get();
+    reviewed = new Set(rev.docs.map(d => d.id));
+    const sync = await db.doc("meta/sync").get();
+    if (sync.exists) { const s = sync.data(); $("sync-text").textContent += ` · last automated review ${s.last_run || "—"}`; }
+    merge(); fillFilters(); renderAll(); renderReview();
+  } catch (e) { /* db unavailable: baseline only */ }
+}
+
+/* ---------- live openFDA check ---------- */
+let liveNew = [];
+async function liveCheck() {
+  const latest = records.reduce((m, r) => r.date > m ? r.date : m, "2017-01-01");
+  const since = new Date(latest + "T00:00:00"); since.setDate(since.getDate() - 60);
+  const from = since.toISOString().slice(0, 10);
+  const q = "(" + CODES.map(c => "product_code:" + c).join("+OR+") + `)+AND+decision_date:[${from}+TO+2030-12-31]`;
+  const url = `https://api.fda.gov/device/510k.json?search=${q}&limit=500&sort=decision_date:desc`;
+  const ai = /\bai\b|artificial|algorithm|deep|neural|machine|intelligen|analysis|analytic|automat|detect|classif|notification/i;
+  const aiCodes = new Set(["QYE","SAT","SBQ","SHP","QXO","SHS","QDA","QDB","QNL","QXX","MLO"]);
+  const watch = /eko|heartbeam|pulseai|accurkardia|idoven|cardiomatics|anumana|tempus|fitbit|garmin|withings|oura|biofourmis|infobionic|cardiologs|irhythm|alivecor|apple|bunkerhill|wellysis|implicity|b-secur|vivaquant|peerbridge|physiq|carewell|preventice|vitalconnect|heartsciences|viz\.|powerful|pathwai|medicalgorithmics|volta|vektor|rhythm ai|whoop|arpi|medical ai|synergen|safebeat/i;
+  try {
+    const r = await fetch(url);
+    if (r.status === 404) { liveNew = []; setLive("live", `openFDA checked · nothing new since ${longDate(from)}`); renderReview(); return; }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    const have = new Set(records.map(x => x.id));
+    liveNew = (j.results || []).filter(x => !have.has(x.k_number)).map(x => ({
+      id: x.k_number, date: x.decision_date, device: x.device_name, company: x.applicant, code: x.product_code,
+      pathway: x.clearance_type || "", likely: aiCodes.has(x.product_code) || ai.test(x.device_name) || watch.test(x.applicant),
+      url: "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=" + encodeURIComponent(x.k_number)
+    }));
+    const n = liveNew.filter(x => !reviewed.has(x.id)).length;
+    setLive("live", n ? `openFDA live · ${n} new 510(k)${n === 1 ? "" : "s"} under ECG codes awaiting review` : `openFDA live · ledger is current (checked ${new Date().toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"})})`);
+    renderReview();
+  } catch (e) {
+    setLive("warn", "openFDA unreachable right now · showing the saved dataset");
+  }
+}
+function setLive(kind, text) { const d = $("live-dot"); d.className = "dot " + kind; $("live-text").textContent = text; }
+
+function renderReview() {
+  const items = liveNew.filter(x => !reviewed.has(x.id));
+  const sec = $("review");
+  if (!items.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const likely = items.filter(x => x.likely), other = items.filter(x => !x.likely);
+  $("review-title").textContent = `Awaiting review · ${items.length} new 510(k)${items.length === 1 ? "" : "s"} under ECG product codes`;
+  $("review-hint").textContent = `Decided after the ledger's last entry; ${likely.length} carry an AI-specific product code, an algorithm-like name or a known AI-ECG maker; ${other.length} look like hardware, monitors or re-clearances. Ask Claude to review and add the AI-ECG ones, or wait for the weekly job.`;
+  const li = x => `<li><span class="mono">${esc(fmtDate(x.date))}</span><a class="mono" href="${esc(x.url)}">${esc(x.id)}</a><span><b>${esc(x.device)}</b> <span class="co">· ${esc(x.company)}</span></span><span class="flag ${x.likely ? "" : "un"}">${esc(x.code)} · ${x.likely ? "likely algorithm" : "unflagged"}</span></li>`;
+  $("review-list").innerHTML = likely.map(li).join("") || `<li><span class="hint">No algorithm-looking entries; the rest are listed below.</span></li>`;
+  const more = $("review-more");
+  more.hidden = !other.length;
+  more.querySelector("summary").textContent = `Show ${other.length} unflagged (hardware, monitors, re-clearances)`;
+  $("review-list-more").innerHTML = other.map(li).join("");
+}
+$("copy-review").addEventListener("click", async () => {
+  const items = liveNew.filter(x => !reviewed.has(x.id));
+  const txt = items.map(x => `${x.date}\t${x.id}\t${x.device}\t${x.company}\t${x.code}\t${x.url}`).join("\n");
+  try { await navigator.clipboard.writeText(txt); flash($("copy-review"), "Copied"); } catch (e) { flash($("copy-review"), "Copy blocked"); }
+});
+function flash(btn, t) { const o = btn.textContent; btn.textContent = t; setTimeout(() => btn.textContent = o, 1400); }
+
+/* ---------- filters ---------- */
+function fillFilters() {
+  const opts = (id, vals, label) => {
+    const sel = $(id); const cur = sel.value;
+    sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    sel.value = vals.includes(cur) ? cur : "";
+  };
+  const uniq = f => [...new Set(records.map(f))].filter(Boolean).sort();
+  opts("f-signal", uniq(r => r.signal), "All signals");
+  opts("f-pathway", uniq(r => r.pathway), "All pathways");
+  opts("f-company", uniq(r => r.company), "All companies");
+  opts("f-year", uniq(r => r.date.slice(0, 4)).reverse(), "All years");
+  const chips = $("chips");
+  if (!chips.childElementCount) {
+    chips.innerHTML = CATS.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="true"><span class="sw" style="background:${catColor(c)}"></span>${esc(c)}</button>`).join("");
+    chips.addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      const c = b.dataset.cat;
+      if (e.shiftKey || e.metaKey) { state.cats = new Set([c]); }
+      else if (state.cats.has(c)) state.cats.delete(c); else state.cats.add(c);
+      if (!state.cats.size) state.cats = new Set(CATS);
+      syncChips(); renderAll();
+    });
+  }
+  const ppg = records.filter(r => !r.ecg_based).length;
+  $("ppg-note").textContent = ppg ? `(hides ${ppg} PPG/OVG rows)` : "";
+}
+function syncChips() { document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", state.cats.has(b.dataset.cat) ? "true" : "false")); }
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  return records.filter(r =>
+    state.cats.has(r.category) &&
+    (!state.signal || r.signal === state.signal) &&
+    (!state.pathway || r.pathway === state.pathway) &&
+    (!state.company || r.company === state.company) &&
+    (!state.year || r.date.startsWith(state.year)) &&
+    (!state.ecgOnly || r.ecg_based) &&
+    (!state.listOnly || r.on_fda_ai_list) &&
+    (!q || [r.device, r.company, r.id, r.note, r.code, r.code_name, r.category, r.signal].join(" ").toLowerCase().includes(q))
+  );
+}
+function sorted(rows) {
+  const k = state.sort, dir = state.dir === "asc" ? 1 : -1;
+  const key = r => k === "date" ? r.date : k === "id" ? r.id : String(r[k] || "").toLowerCase();
+  return [...rows].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) * dir || (a.date < b.date ? 1 : -1));
+}
+
+/* ---------- render ---------- */
+function renderAll() { const rows = filtered(); renderTiles(rows); renderChart(rows); renderLedger(sorted(rows)); $("count").textContent = `${rows.length} of ${records.length} clearances`; }
+
+function renderTiles(rows) {
+  const all = records;
+  const thisYear = String(new Date().getFullYear());
+  const latest = [...all].sort((a, b) => b.date < a.date ? -1 : 1)[0];
+  const tiles = [
+    { k: "Clearances tracked", v: all.length, d: `${rows.length} shown with current filters` },
+    { k: `Cleared in ${thisYear}`, v: all.filter(r => r.date.startsWith(thisYear)).length, d: `${all.filter(r => r.date.startsWith(String(+thisYear - 1))).length} in ${+thisYear - 1}` },
+    { k: "Companies", v: new Set(all.map(r => r.company)).size, d: topCompany(all) },
+    { k: "De Novo authorizations", v: all.filter(r => r.pathway === "De Novo").length, d: "new product codes created for AI-ECG" },
+    { k: "Latest decision", v: latest ? `${latest.device}` : "—", d: latest ? `${latest.company} · ${longDate(latest.date)}` : "", wide: true },
+  ];
+  $("tiles").innerHTML = tiles.map(t => `<div class="tile${t.wide ? " wide" : ""}"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="d">${esc(t.d)}</div></div>`).join("");
+}
+function topCompany(rows) {
+  const m = new Map(); rows.forEach(r => m.set(r.company, (m.get(r.company) || 0) + 1));
+  const [c, n] = [...m.entries()].sort((a, b) => b[1] - a[1])[0] || ["—", 0];
+  return `most clearances: ${c} (${n})`;
+}
+
+function renderChart(rows) {
+  const y0 = 2017, y1 = Math.max(new Date().getFullYear(), ...records.map(r => +r.date.slice(0, 4)));
+  const years = []; for (let y = y0; y <= y1; y++) years.push(y);
+  const counts = years.map(y => CATS.map(c => rows.filter(r => r.category === c && +r.date.slice(0, 4) === y).length));
+  const totals = counts.map(a => a.reduce((s, n) => s + n, 0));
+  const max = Math.max(4, ...totals);
+  const step = max <= 10 ? 2 : max <= 25 ? 5 : 10;
+  const top = Math.ceil(max / step) * step;
+  const W = 960, H = 300, L = 36, R = 12, T = 18, B = 34;
+  const pw = W - L - R, ph = H - T - B;
+  const bw = pw / years.length, barW = Math.min(56, bw * 0.62);
+  const yAt = v => T + ph - (v / top) * ph;
+  let s = "";
+  for (let v = 0; v <= top; v += step) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${yAt(v)}" y2="${yAt(v)}"></line><text x="${L - 8}" y="${yAt(v) + 4}" text-anchor="end">${v}</text>`;
+  years.forEach((y, i) => {
+    const x = L + i * bw + (bw - barW) / 2;
+    let acc = 0;
+    counts[i].forEach((n, ci) => {
+      if (!n) return;
+      const yTop = yAt(acc + n), yBot = yAt(acc);
+      const h = Math.max(0, yBot - yTop - 2);
+      const last = acc + n === totals[i];
+      s += `<rect class="seg" x="${x}" y="${yTop}" width="${barW}" height="${h}" fill="${catColor(CATS[ci])}" rx="${last ? 4 : 0}" data-y="${y}" data-c="${esc(CATS[ci])}" data-n="${n}"></rect>`;
+      if (last && h > 4) s += `<rect x="${x}" y="${yTop + 4}" width="${barW}" height="${Math.max(0, h - 4)}" fill="${catColor(CATS[ci])}" data-y="${y}" data-c="${esc(CATS[ci])}" data-n="${n}" class="seg"></rect>`;
+      acc += n;
+    });
+    if (totals[i]) s += `<text class="total" x="${x + barW / 2}" y="${yAt(totals[i]) - 6}" text-anchor="middle">${totals[i]}</text>`;
+    s += `<text x="${x + barW / 2}" y="${H - 12}" text-anchor="middle">${y}</text>`;
+  });
+  $("chart").innerHTML = s;
+  $("legend").innerHTML = CATS.map(c => `<span><i class="sw" style="background:${catColor(c)}"></i>${esc(c)} <span class="hint">${rows.filter(r => r.category === c).length}</span></span>`).join("");
+  // table view
+  $("chart-table").innerHTML = `<table class="ctable"><thead><tr><th>Indication</th>${years.map(y => `<th>${y}</th>`).join("")}<th>Total</th></tr></thead><tbody>${CATS.map((c, ci) => `<tr><td>${esc(c)}</td>${years.map((y, i) => `<td>${counts[i][ci] || ""}</td>`).join("")}<td><b>${rows.filter(r => r.category === c).length}</b></td></tr>`).join("")}<tr><td><b>All</b></td>${totals.map(t => `<td><b>${t}</b></td>`).join("")}<td><b>${rows.length}</b></td></tr></tbody></table>`;
+}
+const tip = $("tip");
+$("chart").addEventListener("mousemove", e => {
+  const r = e.target.closest("rect.seg");
+  if (!r) { tip.style.display = "none"; return; }
+  const box = $("chart-wrap").getBoundingClientRect();
+  tip.textContent = `${r.dataset.y} · ${r.dataset.c}: ${r.dataset.n}`;
+  tip.style.display = "block"; tip.style.left = (e.clientX - box.left) + "px"; tip.style.top = (e.clientY - box.top) + "px";
+});
+$("chart").addEventListener("mouseleave", () => tip.style.display = "none");
+$("chart").addEventListener("click", e => {
+  const r = e.target.closest("rect.seg"); if (!r) return;
+  state.year = r.dataset.y; $("f-year").value = state.year; state.cats = new Set([r.dataset.c]); syncChips(); renderAll();
+});
+$("view-chart").addEventListener("click", () => setView("chart"));
+$("view-table").addEventListener("click", () => setView("table"));
+function setView(v) { state.view = v; $("chart-wrap").hidden = v !== "chart"; $("chart-table").hidden = v !== "table"; $("view-chart").setAttribute("aria-pressed", v === "chart"); $("view-table").setAttribute("aria-pressed", v === "table"); }
+
+const COLS = [["date","Decision"],["device","Device"],["company","Company"],["category","Indication"],["signal","Signal"],["pathway","Pathway"],["id","Number"]];
+function renderHead() {
+  $("thead").innerHTML = COLS.map(([k, l]) => `<th data-k="${k}" ${state.sort === k ? `aria-sort="${state.dir}ending"` : ""}>${l}${state.sort === k ? `<span class="arr">${state.dir === "asc" ? "↑" : "↓"}</span>` : ""}</th>`).join("");
+}
+$("thead").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const k = th.dataset.k;
+  if (state.sort === k) state.dir = state.dir === "asc" ? "desc" : "asc"; else { state.sort = k; state.dir = k === "date" ? "desc" : "asc"; }
+  renderAll();
+});
+function renderLedger(rows) {
+  renderHead();
+  if (!rows.length) { $("rows").innerHTML = `<tr class="empty"><td colspan="7">No clearances match these filters.</td></tr>`; return; }
+  let h = "", lastYear = "";
+  for (const r of rows) {
+    const y = r.date.slice(0, 4);
+    if (state.sort === "date" && y !== lastYear) { lastYear = y; h += `<tr class="year"><td colspan="7">${y}<span class="n">${rows.filter(x => x.date.startsWith(y)).length} clearance${rows.filter(x => x.date.startsWith(y)).length === 1 ? "" : "s"}</span></td></tr>`; }
+    const open = state.open.has(r.id);
+    h += `<tr class="rec" data-id="${esc(r.id)}" style="--stripe:${catColor(r.category)}" aria-expanded="${open}">
+      <td class="date">${esc(fmtDate(r.date))}</td>
+      <td><div class="dev">${esc(r.device)}</div>${r.on_fda_ai_list ? "" : `<div class="nolist">NOT ON FDA AI LIST</div>`}</td>
+      <td class="co">${esc(r.company)}</td>
+      <td><span class="tag cat">${esc(r.category)}</span></td>
+      <td class="co">${esc(r.signal)}</td>
+      <td>${r.pathway === "De Novo" ? `<span class="tag den">De Novo</span>` : `<span class="co">${esc(r.pathway)}</span>`}</td>
+      <td class="mono"><a href="${esc(r.url)}">${esc(r.id)}</a></td></tr>`;
+    if (open) h += `<tr class="det"><td colspan="7"><div class="det">${r.note ? esc(r.note) : "<span class='hint'>No note yet.</span>"}
+      <div class="g"><div>Product code <b>${esc(r.code)}</b> · ${esc(r.code_name || "")}</div><div>Applicant of record <b>${esc(r.company_raw || r.company)}</b></div><div>Source <b>${esc(r.source || "")}</b></div><div><a href="${esc(r.url)}">FDA record for ${esc(r.id)}</a></div></div></div></td></tr>`;
+  }
+  $("rows").innerHTML = h;
+}
+$("rows").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const tr = e.target.closest("tr.rec"); if (!tr) return;
+  const id = tr.dataset.id;
+  if (state.open.has(id)) state.open.delete(id); else state.open.add(id);
+  renderLedger(sorted(filtered()));
+});
+
+/* ---------- controls ---------- */
+$("q").addEventListener("input", e => { state.q = e.target.value; renderAll(); });
+for (const [id, k] of [["f-signal","signal"],["f-pathway","pathway"],["f-company","company"],["f-year","year"]]) $(id).addEventListener("change", e => { state[k] = e.target.value; renderAll(); });
+$("t-ecg").addEventListener("change", e => { state.ecgOnly = e.target.checked; renderAll(); });
+$("t-list").addEventListener("change", e => { state.listOnly = e.target.checked; renderAll(); });
+$("reset").addEventListener("click", () => {
+  Object.assign(state, { q: "", cats: new Set(CATS), signal: "", pathway: "", company: "", year: "", ecgOnly: true, listOnly: false });
+  $("q").value = ""; ["f-signal","f-pathway","f-company","f-year"].forEach(i => $(i).value = ""); $("t-ecg").checked = true; $("t-list").checked = false;
+  syncChips(); renderAll();
+});
+$("copy-csv").addEventListener("click", async () => {
+  const rows = sorted(filtered());
+  const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = ["Decision date,Number,Device,Company,Indication,Signal,Pathway,Product code,On FDA AI list,Note,FDA record"].concat(rows.map(r => [r.date, r.id, r.device, r.company, r.category, r.signal, r.pathway, r.code, r.on_fda_ai_list ? "yes" : "no", r.note, r.url].map(cell).join(","))).join("\n");
+  try { await navigator.clipboard.writeText(csv); flash($("copy-csv"), `Copied ${rows.length} rows`); } catch (e) { flash($("copy-csv"), "Copy blocked"); }
+});
+addEventListener("claude:export", e => e.detail.setRows("#rows", sorted(filtered()).map(r => ({
+  "Decision date": r.date, "Number": r.id, "Device": r.device, "Company": r.company, "Indication": r.category, "Signal": r.signal,
+  "Pathway": r.pathway, "Product code": r.code, "On FDA AI list": r.on_fda_ai_list ? "yes" : "no", "Note": r.note || "", "FDA record": r.url
+}))));
+
+/* ---------- boot ---------- */
+loadBase().then(() => { liveCheck(); loadDb(); }).catch(() => {
+  $("rows").innerHTML = `<tr class="empty"><td colspan="7">The dataset file could not be loaded. Reload the page.</td></tr>`;
+  setLive("warn", "Dataset failed to load");
+});
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

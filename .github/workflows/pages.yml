@@ -1,0 +1,26 @@
+name: Deploy tracker to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: [index.html, data/clearances.json, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage site
+        run: |
+          mkdir -p site/data
+          cp index.html site/
+          cp data/clearances.json site/data/
+          touch site/.nojekyll
+      - name: Publish gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          force_orphan: true

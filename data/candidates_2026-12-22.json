@@ -1,0 +1,201 @@
+{
+ "run": "2026-12-22",
+ "coverage": {
+  "fda_ai_list": "FAILED: HTTP Error 404: Not Found",
+  "openfda_510k": "ok (573 records)"
+ },
+ "dataset_latest": "2026-11-18",
+ "new_fda_list": [],
+ "new_openfda": [
+  {
+   "id": "K261160",
+   "date": "2026-12-10",
+   "device": "Infinity CentralStation Wide",
+   "company": "Draeger Medical Systems, Inc.",
+   "code": "MHX",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K261160"
+  },
+  {
+   "id": "K262249",
+   "date": "2026-12-08",
+   "device": "Volta AF-Xplorer II (A003)",
+   "company": "Volta Medical",
+   "code": "DQK",
+   "pathway": "Traditional",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K262249"
+  },
+  {
+   "id": "K262974",
+   "date": "2026-12-04",
+   "device": "CARTO\u0099 3 EP Navigation System Software V8.6",
+   "company": "Biosense Webster, Inc.",
+   "code": "DQK",
+   "pathway": "Traditional",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K262974"
+  },
+  {
+   "id": "K262205",
+   "date": "2026-11-25",
+   "device": "BodyGuardian Remote Monitoring System",
+   "company": "Boston Scientific Cardiac Diagnostic Technologies, Inc.",
+   "code": "DSI",
+   "pathway": "Traditional",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K262205"
+  },
+  {
+   "id": "K263521",
+   "date": "2026-11-25",
+   "device": "SurePulse VSP",
+   "company": "Surepulse Medical Limited",
+   "code": "MHX",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K263521"
+  },
+  {
+   "id": "K254082",
+   "date": "2026-11-20",
+   "device": "MEMO Patch 2 DF",
+   "company": "Huinno Co., Ltd.",
+   "code": "MWJ",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K254082"
+  },
+  {
+   "id": "K261552",
+   "date": "2026-11-19",
+   "device": "BioButton Pro System (BBP)",
+   "company": "BioIntelliSense, Inc.",
+   "code": "DRG",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K261552"
+  },
+  {
+   "id": "K262171",
+   "date": "2026-11-05",
+   "device": "Merge Hemo (Model RCSV2 (v11.3))",
+   "company": "Merge Healthcare Incorporated",
+   "code": "DQK",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K262171"
+  },
+  {
+   "id": "K261307",
+   "date": "2026-11-03",
+   "device": "12SL Precision",
+   "company": "Ge Medical Systems Information Technologies, Inc.",
+   "code": "MHX",
+   "pathway": "Traditional",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K261307"
+  },
+  {
+   "id": "K260383",
+   "date": "2026-11-02",
+   "device": "iCOR Beat",
+   "company": "iCOR Medical, LLC",
+   "code": "MWJ",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260383"
+  },
+  {
+   "id": "K261886",
+   "date": "2026-10-30",
+   "device": "VIVO (9002)",
+   "company": "Catheter Precision, Inc.",
+   "code": "DQK",
+   "pathway": "Special",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K261886"
+  },
+  {
+   "id": "K263380",
+   "date": "2026-10-23",
+   "device": "STAR Apollo\u0099 Mapping System",
+   "company": "Rhythm AI, Ltd.",
+   "code": "DQK",
+   "pathway": "Special",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K263380"
+  },
+  {
+   "id": "K260640",
+   "date": "2026-10-23",
+   "device": "Kinetic Software Library",
+   "company": "Monebo Technologies, Inc.",
+   "code": "DPS",
+   "pathway": "Traditional",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260640"
+  },
+  {
+   "id": "K262447",
+   "date": "2026-10-15",
+   "device": "The Circadia CX00 System (CX00)",
+   "company": "Circadia Health, Inc.",
+   "code": "DRT",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K262447"
+  },
+  {
+   "id": "K260676",
+   "date": "2026-10-14",
+   "device": "Radius VSM and Accessories",
+   "company": "Masimo Corporation",
+   "code": "MHX",
+   "pathway": "Traditional",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260676"
+  },
+  {
+   "id": "K260005",
+   "date": "2026-10-05",
+   "device": "MyoVista wavECG  (DG-200-B15-003)",
+   "company": "HeartSciences, Inc.",
+   "code": "DPS",
+   "pathway": "Traditional",
+   "flag": "likely",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260005"
+  },
+  {
+   "id": "K263016",
+   "date": "2026-10-01",
+   "device": "Intra-Operative Positioning System (IOPS) and IOPS Visionary System",
+   "company": "Centerline Biomedical",
+   "code": "DQK",
+   "pathway": "Special",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K263016"
+  },
+  {
+   "id": "K260250",
+   "date": "2026-09-29",
+   "device": "QCA 10 Electrocardiograph (QCARD-10); QCA 10W Electrocardiograph (QCARD-10W)",
+   "company": "QT Medical, Inc.",
+   "code": "DPS",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260250"
+  },
+  {
+   "id": "K254058",
+   "date": "2026-09-25",
+   "device": "DistaSense(TM) (v1)",
+   "company": "Life Detection Technologies",
+   "code": "DRT",
+   "pathway": "Traditional",
+   "flag": "unflagged",
+   "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K254058"
+  }
+ ]
+}
